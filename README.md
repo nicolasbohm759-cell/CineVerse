@@ -1,2 +1,0 @@
-# CineVerse
-Aplicativo de streaming
