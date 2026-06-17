@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CineVerse — Descubra, explore e favorite os melhores filmes do cinema mundial." />
+  <meta property="og:title" content="CineVerse" />
+  <meta property="og:description" content="Sua biblioteca cinematográfica pessoal." />
+  <title>CineVerse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- DYNAMIC BACKDROP -->
+  <div id="dynamicBackdrop" class="dynamic-backdrop"></div>
+  <div class="backdrop-overlay"></div>
+
+  <!-- NAVIGATION -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="logo" onclick="showHome(); return false;">
+        <span class="logo-icon">&#9672;</span>
+        <span class="logo-text">CineVerse</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <button class="nav-btn active" onclick="showHome()">In&iacute;cio</button>
+        <button class="nav-btn" onclick="showSection('popular')">Populares</button>
+        <button class="nav-btn" onclick="showSection('top_rated')">Melhores</button>
+        <button class="nav-btn" onclick="showSection('upcoming')">Estreias</button>
+        <button class="nav-btn" onclick="showFavorites()">
+          Favoritos <span class="fav-count" id="favCount">0</span>
+        </button>
+      </div>
+      <button class="nav-search-toggle" onclick="toggleSearchBar()" aria-label="Pesquisar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN APP -->
+  <main id="app">
+
+    <!-- HOME VIEW -->
+    <div id="homeView">
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-content">
+          <p class="hero-eyebrow">Sua biblioteca cinematogr&aacute;fica</p>
+          <h1 class="hero-title">Descubra o pr&oacute;ximo<br/><em>filme inesquec&iacute;vel</em></h1>
+
+          <!-- Search -->
+          <div class="search-wrap" id="searchWrap">
+            <div class="search-box">
+              <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Busque por t&iacute;tulo, ator, diretor..."
+                autocomplete="off"
+                oninput="handleSearch(this.value)"
+                onkeydown="handleSearchKey(event)"
+              />
+              <button class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="Limpar">&#x2715;</button>
+            </div>
+            <div class="autocomplete-panel" id="autocompletePanel"></div>
+            <div class="search-history-panel" id="searchHistoryPanel"></div>
+          </div>
+
+          <!-- Filters -->
+          <div class="filters-row">
+            <select class="filter-select" id="filterGenre" onchange="applyFilters()">
+              <option value="">G&ecirc;nero</option>
+            </select>
+            <select class="filter-select" id="filterYear" onchange="applyFilters()">
+              <option value="">Ano</option>
+            </select>
+            <select class="filter-select" id="filterRating" onchange="applyFilters()">
+              <option value="">Nota m&iacute;n.</option>
+              <option value="9">9+</option>
+              <option value="8">8+</option>
+              <option value="7">7+</option>
+              <option value="6">6+</option>
+            </select>
+            <select class="filter-select" id="filterSort" onchange="applyFilters()">
+              <option value="popularity.desc">Popularidade</option>
+              <option value="vote_average.desc">Melhor Nota</option>
+              <option value="release_date.desc">Lan&ccedil;amento</option>
+              <option value="revenue.desc">Bilheteria</option>
+            </select>
+            <button class="filter-reset" onclick="resetFilters()">Limpar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search Results -->
+      <section class="content-section" id="searchResultsSection" style="display:none">
+        <div class="section-header">
+          <h2 class="section-title">Resultados da Pesquisa</h2>
+          <span class="section-count" id="searchCount"></span>
+        </div>
+        <div class="movies-grid" id="searchResultsGrid"></div>
+        <div class="load-more-wrap" id="searchLoadMore" style="display:none">
+          <button class="load-more-btn" onclick="loadMoreSearch()">Carregar mais</button>
+        </div>
+      </section>
+
+      <!-- Popular -->
+      <section class="content-section" id="popularSection">
+        <div class="section-header">
+          <h2 class="section-title"><span class="section-badge">&#128293;</span> Em Alta Agora</h2>
+          <button class="see-all-btn" onclick="showSection('popular')">Ver todos &rarr;</button>
+        </div>
+        <div class="movies-row" id="popularRow">
+          <div class="skeleton-row" id="popularSkeleton"></div>
+        </div>
+      </section>
+
+      <!-- Top Rated -->
+      <section class="content-section" id="topRatedSection">
+        <div class="section-header">
+          <h2 class="section-title"><span class="section-badge">&#9733;</span> Melhores Avaliados</h2>
+          <button class="see-all-btn" onclick="showSection('top_rated')">Ver todos &rarr;</button>
+        </div>
+        <div class="movies-row" id="topRatedRow">
+          <div class="skeleton-row" id="topRatedSkeleton"></div>
+        </div>
+      </section>
+
+      <!-- Upcoming -->
+      <section class="content-section" id="upcomingSection">
+        <div class="section-header">
+          <h2 class="section-title"><span class="section-badge">&#127916;</span> Pr&oacute;ximas Estreias</h2>
+          <button class="see-all-btn" onclick="showSection('upcoming')">Ver todos &rarr;</button>
+        </div>
+        <div class="movies-row" id="upcomingRow">
+          <div class="skeleton-row" id="upcomingSkeleton"></div>
+        </div>
+      </section>
+
+    </div><!-- end homeView -->
+
+    <!-- SECTION VIEW -->
+    <div id="sectionView" style="display:none">
+      <div class="section-view-header">
+        <button class="back-btn" onclick="showHome()">&larr; Voltar</button>
+        <h2 class="section-view-title" id="sectionViewTitle"></h2>
+      </div>
+      <div class="movies-grid" id="sectionGrid"></div>
+      <div class="load-more-wrap" id="sectionLoadMore">
+        <button class="load-more-btn" onclick="loadMoreSection()">Carregar mais</button>
+      </div>
+    </div>
+
+    <!-- FAVORITES VIEW -->
+    <div id="favoritesView" style="display:none">
+      <div class="section-view-header">
+        <button class="back-btn" onclick="showHome()">&larr; Voltar</button>
+        <h2 class="section-view-title">Meus Favoritos</h2>
+      </div>
+      <div class="movies-grid" id="favoritesGrid"></div>
+      <div class="empty-state" id="favEmptyState" style="display:none">
+        <div class="empty-icon">&#9825;</div>
+        <p>Nenhum favorito ainda.</p>
+        <p class="empty-sub">Clique no cora&ccedil;&atilde;o de um filme para salvar.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MOVIE MODAL -->
+  <div class="modal-overlay" id="movieModal" onclick="closeModal(event)">
+    <div class="modal" id="modalContent">
+      <button class="modal-close" onclick="closeMovieModal()" aria-label="Fechar">&#x2715;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
